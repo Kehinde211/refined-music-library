@@ -4,17 +4,48 @@ import { Footer } from "../components/layout/Footer";
 
 const MyLibraryPage = () => {
   const [toggleOn, setToggleOn] = React.useState(false);
+  const [allAbums, setAllAlbums] = React.useState<String[]>([])
+  const [loading, setLoading] = React.useState<boolean>(false)
 
   const switchToggleSideBar = () => {
     setToggleOn((prev) => !prev);
   };
 
-  const handleAddAlbum = () => {
-    console.log("Add Album clicked");
+  const handleAddAlbum = async () => {
+    try {
+      const response = await fetch("/api/albums");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch albums");
+      }
+
+      const otherAlbums = (await response.json()) as Array<{ name: string }>;
+
+      for (let i = 0; i < otherAlbums.length; i++) {
+        if (otherAlbums[i]) {
+          console.log(otherAlbums[i]);
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  const handleViewLibrary = () => {
-    console.log("View Library clicked");
+  const handleViewLibrary = async () => {
+    try {
+      const response = await fetch("/api/albums")
+
+      if(!response.ok) {
+        console.log("Failed to fetch albums successfully")
+      }
+
+      const albums = await response.json();
+      setAllAlbums(albums)
+    } catch (err) {
+      console.log(err)
+    } finally {
+      setLoading(true)
+    }
   };
 
   return (
